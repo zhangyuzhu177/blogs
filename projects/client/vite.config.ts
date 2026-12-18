@@ -19,6 +19,7 @@ export default ({ mode }: any) => {
     VITE_CLIENT_PORT: '5000',
     VITE_CLIENT_BASE: '/',
     VITE_API_BASE: '/api',
+    VITE_SITE_URL: 'https://www.zyz01.top',
   }
 
   // 后端服务读取的配置
@@ -135,7 +136,16 @@ export default ({ mode }: any) => {
         reduceInlineStyles: false,
       },
       onFinished() {
-        generateSitemap()
+        generateSitemap({
+          hostname: process.env.VITE_SITE_URL || 'https://www.zyz01.top',
+          exclude: ['/404'],
+          robots: [
+            {
+              userAgent: '*',
+              allow: '/',
+            },
+          ],
+        })
       },
     },
 

@@ -2,11 +2,36 @@
 import moment from 'moment'
 import { LikesType } from 'types'
 import type { IArticle, ICreateLikeBodyDto, IGetLinkBodyDto, ILikes } from 'types'
+import type { HeadList } from 'md-editor-v3'
 import { MdPreview } from 'md-editor-v3'
 
 import 'md-editor-v3/lib/style.css'
 
 import aiAssistantIcon from '~/assets/icons/robot.svg'
+import ArticleToc from '~/components/articleToc/index.vue'
+import { buildTocHeadings } from '~/components/articleToc/toc-utils'
+import type { ITocHeading } from '~/components/articleToc/toc-utils'
+import {
+  formatWordCount,
+  getArticleReadingMeta,
+  shouldShowUpdatedDate,
+} from '~/utils/article-meta'
+import { useSeo } from '~/composables/useSeo'
+import {
+  DEFAULT_SITE_NAME,
+  DEFAULT_SITE_URL,
+  buildArticleJsonLd,
+  buildCanonicalUrl,
+  buildSeoDescription,
+  resolveAbsoluteUrl,
+} from '~/utils/seo'
+
+/** 文章头部元信息展示项 */
+interface IArticleMetaItem {
+  key: string
+  icon: string
+  text: string
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -28,6 +53,9 @@ const article = ref<IArticle>()
 const articleId = ref()
 /** 点赞记录 */
 const likes = ref<ILikes[]>()
+/** 文章目录标题 */
+const tocHeadings = ref<ITocHeading[]>([])
+let loadRequestId = 0
 
 const weekMap: Record<number, string> = {
   0: '星期日',
@@ -56,8 +84,113 @@ const formattedDate = computed(() => {
   return `${dateStr}，${weekMap[m.day()]}`
 })
 
+/** 阅读字数与预计时长 */
+const readingMeta = computed(() => getArticleReadingMeta(article.value?.content))
+
+/** 文章头部元信息列表 */
+const metaItems = computed<IArticleMetaItem[]>(() => {
+  const currentArticle = article.value
+  if (!currentArticle)
+    return []
+
+  const items: IArticleMetaItem[] = []
+
+  if (formattedDate.value) {
+    items.push({
+      key: 'createdAt',
+      icon: 'i-mingcute:calendar-line',
+      text: formattedDate.value,
+    })
+  }
+
+  if (shouldShowUpdatedDate(currentArticle.createdAt, currentArticle.updatedAt)) {
+    items.push({
+      key: 'updatedAt',
+      icon: 'i-mingcute:edit-2-line',
+      text: `更新于 ${moment(currentArticle.updatedAt).format('YYYY年MM月DD日')}`,
+    })
+  }
+
+  if (readingMeta.value.wordCount > 0) {
+    items.push({
+      key: 'wordCount',
+      icon: 'i-mingcute:document-line',
+      text: formatWordCount(readingMeta.value.wordCount),
+    })
+  }
+
+  if (readingMeta.value.readingMinutes > 0) {
+    items.push({
+      key: 'readingTime',
+      icon: 'i-mingcute:time-line',
+      text: `预计阅读 ${readingMeta.value.readingMinutes} 分钟`,
+    })
+  }
+
+  if (currentArticle.pageView) {
+    items.push({
+      key: 'pageView',
+      icon: 'i-mingcute:eye-2-line',
+      text: String(currentArticle.pageView),
+    })
+  }
+
+  return items
+})
+
+useSeo(() => {
+  const currentArticle = article.value
+  const siteName = (import.meta.env.VITE_APP_NAME as string | undefined)?.trim() || DEFAULT_SITE_NAME
+  const siteUrl = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || DEFAULT_SITE_URL
+  const tagNames = currentArticle?.tags?.map(item => item.name).filter(Boolean) ?? []
+  const description = buildSeoDescription(currentArticle?.abstract || currentArticle?.content)
+  const canonicalUrl = buildCanonicalUrl(route.fullPath || '/', siteUrl)
+  const coverUrl = resolveAbsoluteUrl(currentArticle?.cover, siteUrl)
+
+  const jsonLd = currentArticle?.name
+    ? buildArticleJsonLd({
+      headline: currentArticle.name,
+      description,
+      url: canonicalUrl,
+      image: coverUrl,
+      datePublished: currentArticle.createdAt,
+      dateModified: currentArticle.updatedAt,
+      keywords: tagNames,
+      publisherName: siteName,
+    })
+    : null
+
+  return {
+    title: currentArticle?.name || '文章详情',
+    description,
+    keywords: tagNames,
+    image: currentArticle?.cover,
+    type: currentArticle?.name ? 'article' : 'website',
+    publishedTime: currentArticle?.createdAt,
+    modifiedTime: currentArticle?.updatedAt,
+    tags: tagNames,
+    jsonLd,
+  }
+})
+
+/**
+ * 生成正文标题 DOM 唯一标识
+ * @param {string} _text - 标题文本
+ * @param {number} _level - 标题层级
+ * @param {number} index - 标题在文档中的 1-based 序号
+ * @returns {string} 标题 DOM id
+ */
 function mdHeadingId(_text: string, _level: number, index: number) {
   return `h-${_level}-${index}`
+}
+
+/**
+ * 接收 Markdown 解析出的目录列表并更新目录数据
+ * @param {HeadList[]} list - md-editor-v3 返回的标题列表
+ * @returns {void} 无
+ */
+function handleGetCatalog(list: HeadList[]) {
+  tocHeadings.value = buildTocHeadings(list, mdHeadingId)
 }
 
 /**
@@ -89,32 +222,45 @@ async function thumbsUp() {
  * 获取数据
  */
 async function loadData() {
+  const currentRequestId = ++loadRequestId
+  const id = articleId.value as string
+  article.value = undefined
+  likes.value = []
+  tocHeadings.value = []
   loading.value = true
 
   try {
     const body: IGetLinkBodyDto = {
-      contentId: articleId.value,
+      contentId: id,
       type: LikesType.ARTICLE,
     }
     const [articleRes, likesRes] = await Promise.all([
-      gerArticleDetailApi(articleId.value as string),
+      gerArticleDetailApi(id),
       getLinkApi(body),
     ])
+    if (currentRequestId !== loadRequestId)
+      return
     article.value = articleRes || {}
     likes.value = likesRes || []
   }
   finally {
-    loading.value = false
+    if (currentRequestId === loadRequestId)
+      loading.value = false
   }
 }
 
-onBeforeMount(async () => {
-  const { articleId: id } = route.query
-  if (!id)
-    return router.replace('/')
+onBeforeMount(() => {
+  watch(() => route.query.articleId, (id) => {
+    if (typeof id !== 'string' || !id)
+      return router.replace('/')
 
-  articleId.value = id
-  loadData()
+    articleId.value = id
+    loadData()
+  }, { immediate: true })
+})
+
+onBeforeUnmount(() => {
+  loadRequestId++
 })
 </script>
 
@@ -122,23 +268,19 @@ onBeforeMount(async () => {
   <div class="article-page">
     <ZLoading :value="loading" class-name="text-grey-9 dark:text-grey-1" />
 
-    <div class="article-shell">
+    <div
+      class="article-shell"
+      :class="{ 'article-shell--with-toc': tocHeadings.length > 0 }"
+    >
       <article ref="articleContentRef" class="article-content">
         <header v-if="article" class="article-hero">
           <h1 v-text="article?.name" />
-          <div class="article-meta">
-            <div class="article-meta__item">
-              <div i-mingcute:time-line />
-              <span
-                v-if="article?.createdAt"
-                v-text="formattedDate"
-              />
-            </div>
-            <template v-if="article?.pageView">
-              <span class="article-meta__dot" />
+          <div v-if="metaItems.length" class="article-meta">
+            <template v-for="(item, index) in metaItems" :key="item.key">
+              <span v-if="index > 0" class="article-meta__dot" />
               <div class="article-meta__item">
-                <div i-mingcute:eye-2-line />
-                <span v-text="article.pageView" />
+                <div :class="item.icon" />
+                <span v-text="item.text" />
               </div>
             </template>
           </div>
@@ -168,6 +310,7 @@ onBeforeMount(async () => {
           :editor-id="state.id"
           :md-heading-id="mdHeadingId"
           :theme="dark ? 'dark' : 'light'"
+          @on-get-catalog="handleGetCatalog"
         />
 
         <div
@@ -190,6 +333,7 @@ onBeforeMount(async () => {
         />
       </article>
 
+      <ArticleToc :headings="tocHeadings" />
     </div>
 
     <ArticleAgent :article="article" />
@@ -208,6 +352,11 @@ onBeforeMount(async () => {
   justify-content: center;
   align-items: start;
   width: 100%;
+}
+
+.article-shell--with-toc {
+  grid-template-columns: minmax(0, 860px) 240px;
+  gap: 40px;
 }
 
 .article-content {
@@ -377,27 +526,12 @@ onBeforeMount(async () => {
   }
 }
 
-:deep(.md-editor-catalog) {
-  width: 100%;
-
-  .md-editor-catalog-link {
-    padding-top: 0;
-    padding-bottom: 0;
-    span {
-      color: var(--grey-6);
-      opacity: 0.5;
-    }
-  }
-
-  .md-editor-catalog-active {
-    >span {
-      color: var(--primary-9);
-      opacity: 1;
-    }
-  }
-}
-
 @media (max-width: 1180px) {
+  .article-shell--with-toc {
+    grid-template-columns: minmax(0, 860px);
+    gap: 0;
+  }
+
   .article-hero h1 {
     font-size: 30px;
   }

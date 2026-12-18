@@ -81,10 +81,12 @@ declare global {
   const eagerComputed: typeof import('@vueuse/core')['eagerComputed']
   const effectScope: typeof import('vue')['effectScope']
   const extendRef: typeof import('@vueuse/core')['extendRef']
+  const formatWordCount: typeof import('../utils/article-meta')['formatWordCount']
   const gerArticleDetailApi: typeof import('../../../shared/api/article')['gerArticleDetailApi']
   const getAgentConversationsApi: typeof import('../../../shared/api/agent')['getAgentConversationsApi']
   const getAgentMessagesApi: typeof import('../../../shared/api/agent')['getAgentMessagesApi']
   const getArticleAndTypeAndTagCountApi: typeof import('../../../shared/api/article')['getArticleAndTypeAndTagCountApi']
+  const getArticleReadingMeta: typeof import('../utils/article-meta')['getArticleReadingMeta']
   const getArticleTagListApi: typeof import('../../../shared/api/articleTag')['getArticleTagListApi']
   const getArticleTypeListApi: typeof import('../../../shared/api/articleType')['getArticleTypeListApi']
   const getCaptchaImgApi: typeof import('../../../shared/api/auth')['getCaptchaImgApi']
@@ -170,11 +172,14 @@ declare global {
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
   const resolveUnref: typeof import('@vueuse/core')['resolveUnref']
+  const searchArticlesApi: typeof import('../../../shared/api/article')['searchArticlesApi']
   const sendEmailCodeApi: typeof import('../../../shared/api/email')['sendEmailCodeApi']
   const shallowReactive: typeof import('vue')['shallowReactive']
   const shallowReadonly: typeof import('vue')['shallowReadonly']
   const shallowRef: typeof import('vue')['shallowRef']
+  const shouldShowUpdatedDate: typeof import('../utils/article-meta')['shouldShowUpdatedDate']
   const splitString: typeof import('../../../shared/utils/common/tool')['splitString']
+  const stripMarkdownForWordCount: typeof import('../utils/article-meta')['stripMarkdownForWordCount']
   const syncRef: typeof import('@vueuse/core')['syncRef']
   const syncRefs: typeof import('@vueuse/core')['syncRefs']
   const templateRef: typeof import('@vueuse/core')['templateRef']
@@ -491,10 +496,12 @@ declare module 'vue' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly formatWordCount: UnwrapRef<typeof import('../utils/article-meta')['formatWordCount']>
     readonly gerArticleDetailApi: UnwrapRef<typeof import('../../../shared/api/article')['gerArticleDetailApi']>
     readonly getAgentConversationsApi: UnwrapRef<typeof import('../../../shared/api/agent')['getAgentConversationsApi']>
     readonly getAgentMessagesApi: UnwrapRef<typeof import('../../../shared/api/agent')['getAgentMessagesApi']>
     readonly getArticleAndTypeAndTagCountApi: UnwrapRef<typeof import('../../../shared/api/article')['getArticleAndTypeAndTagCountApi']>
+    readonly getArticleReadingMeta: UnwrapRef<typeof import('../utils/article-meta')['getArticleReadingMeta']>
     readonly getArticleTagListApi: UnwrapRef<typeof import('../../../shared/api/articleTag')['getArticleTagListApi']>
     readonly getArticleTypeListApi: UnwrapRef<typeof import('../../../shared/api/articleType')['getArticleTypeListApi']>
     readonly getCaptchaImgApi: UnwrapRef<typeof import('../../../shared/api/auth')['getCaptchaImgApi']>
@@ -580,11 +587,14 @@ declare module 'vue' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
+    readonly searchArticlesApi: UnwrapRef<typeof import('../../../shared/api/article')['searchArticlesApi']>
     readonly sendEmailCodeApi: UnwrapRef<typeof import('../../../shared/api/email')['sendEmailCodeApi']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
+    readonly shouldShowUpdatedDate: UnwrapRef<typeof import('../utils/article-meta')['shouldShowUpdatedDate']>
     readonly splitString: UnwrapRef<typeof import('../../../shared/utils/common/tool')['splitString']>
+    readonly stripMarkdownForWordCount: UnwrapRef<typeof import('../utils/article-meta')['stripMarkdownForWordCount']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
     readonly templateRef: UnwrapRef<typeof import('@vueuse/core')['templateRef']>

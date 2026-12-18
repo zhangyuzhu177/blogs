@@ -2,9 +2,16 @@
 import moment from 'moment'
 import { Like } from 'typeorm'
 import type { IArticle, IArticleType, IQueryDto } from 'types'
+import { useSeo } from '~/composables/useSeo'
 
 const router = useRouter()
 const { width } = useWindowSize()
+
+useSeo({
+  title: '归档',
+  description: '按年份与分类浏览博客全部已发布技术文章归档列表。',
+  keywords: ['文章归档', '技术博客', '前端', 'Node.js'],
+})
 
 /** 加载中 */
 const loading = ref(false)

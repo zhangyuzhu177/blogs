@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { Like } from 'typeorm'
 import type { IGallery, IGalleryType, IQueryDto } from 'types'
+import { useSeo } from '~/composables/useSeo'
 
 const router = useRouter()
 const { width } = useWindowSize()
+
+useSeo({
+  title: '图库',
+  description: '浏览摄影作品与视觉图集分类列表。',
+  keywords: ['图库', '摄影', '相册'],
+})
 
 /** 加载中 */
 const loading = ref(false)

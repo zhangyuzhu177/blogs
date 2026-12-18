@@ -1,11 +1,13 @@
 import type {
   IArticle,
   IArticleCount,
+  IArticleSearchResult,
   IChangeStatusBodyDto,
   ICreateLikeBodyDto,
   IIdsDto,
   IQueryDto,
   IQueryPaginatedResData,
+  ISearchArticleBodyDto,
   IUpsertArticleBodyDto,
 } from 'types'
 import { useRequest } from '../composables/request'
@@ -21,9 +23,17 @@ export function getArticleAndTypeAndTagCountApi() {
 
 /**
  * 获取文章列表
+ * @param {IQueryDto<IArticle>} body - 查询参数
+ * @param {AbortSignal} [signal] - 请求取消信号
+ * @returns {Promise<IQueryPaginatedResData<IArticle>>} 分页文章列表
  */
-export function queryArticleListApi(body: IQueryDto<IArticle>) {
-  return $post<IQueryPaginatedResData<IArticle>>('/article/entities/query', body)
+export function queryArticleListApi(body: IQueryDto<IArticle>, signal?: AbortSignal) {
+  return $post<IQueryPaginatedResData<IArticle>>('/article/entities/query', body, signal ? { signal } : undefined)
+}
+
+/** 搜索已发布文章的标题、摘要和正文。 */
+export function searchArticlesApi(body: ISearchArticleBodyDto, signal?: AbortSignal) {
+  return $post<IQueryPaginatedResData<IArticleSearchResult>>('/article/entities/search', body, signal ? { signal } : undefined)
 }
 
 /**

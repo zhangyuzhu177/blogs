@@ -21,8 +21,8 @@ export function getGalleryDetailByIdApi(galleryId: string) {
 /**
  * 查询图库列表
  */
-export function queryGalleryListApi(body: IQueryDto<IGallery>) {
-  return $post<IQueryPaginatedResData<IGallery>>('/gallery/entities/query', body)
+export function queryGalleryListApi(body: IQueryDto<IGallery>, signal?: AbortSignal) {
+  return $post<IQueryPaginatedResData<IGallery>>('/gallery/entities/query', body, signal ? { signal } : undefined)
 }
 
 /**

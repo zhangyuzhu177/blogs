@@ -1,9 +1,36 @@
 <script setup lang="ts">
 import { SysConfig } from 'types'
 import type { IConfigDto } from 'types'
+import { useSeo } from '~/composables/useSeo'
+import {
+  DEFAULT_SITE_DESCRIPTION,
+  DEFAULT_SITE_NAME,
+  DEFAULT_SITE_URL,
+  buildWebSiteJsonLd,
+} from '~/utils/seo'
 
 /** 配置 */
 const config = ref<IConfigDto[SysConfig.HOME]>()
+
+useSeo(() => {
+  const siteName = config.value?.title?.trim()
+    || (import.meta.env.VITE_APP_NAME as string | undefined)?.trim()
+    || DEFAULT_SITE_NAME
+  const description = config.value?.label?.trim() || DEFAULT_SITE_DESCRIPTION
+  const siteUrl = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || DEFAULT_SITE_URL
+
+  return {
+    title: siteName,
+    description,
+    image: config.value?.url,
+    path: '/',
+    jsonLd: buildWebSiteJsonLd({
+      name: siteName,
+      url: siteUrl,
+      description,
+    }),
+  }
+})
 
 onBeforeMount(async () => {
   config.value = await getConfigApi(SysConfig.HOME) || {}

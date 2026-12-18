@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import moment from 'moment'
 import { type ICreateLikeBodyDto, type IGallery, type IGetLinkBodyDto, type ILikes, LikesType } from 'types'
+import { useSeo } from '~/composables/useSeo'
+import {
+  DEFAULT_SITE_URL,
+  buildCanonicalUrl,
+  buildGalleryJsonLd,
+  buildSeoDescription,
+  resolveAbsoluteUrl,
+} from '~/utils/seo'
 
 const route = useRoute()
 const { visitorId } = useVisitor()
@@ -13,6 +21,32 @@ const galleryDetail = ref<IGallery>()
 const galleryId = ref()
 /** 点赞记录 */
 const likes = ref<ILikes[]>()
+
+useSeo(() => {
+  const detail = galleryDetail.value
+  const siteUrl = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || DEFAULT_SITE_URL
+  const description = buildSeoDescription(detail?.desc, '摄影图集详情展示。')
+  const canonicalUrl = buildCanonicalUrl(route.fullPath || '/', siteUrl)
+  const images = detail?.picture?.map(item => resolveAbsoluteUrl(item, siteUrl)) ?? []
+
+  const jsonLd = detail?.name
+    ? buildGalleryJsonLd({
+      name: detail.name,
+      description,
+      url: canonicalUrl,
+      images,
+      datePublished: detail.createdAt,
+    })
+    : null
+
+  return {
+    title: detail?.name || '图库详情',
+    description,
+    image: detail?.picture?.[0],
+    keywords: detail?.name ? [detail.name, '图库', '摄影'] : ['图库', '摄影'],
+    jsonLd,
+  }
+})
 
 /** 是否点赞 */
 const liked = computed({

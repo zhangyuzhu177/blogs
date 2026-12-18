@@ -13,6 +13,7 @@ import { ArticleTagController } from './tag/tag.controller'
 import { ArticleTypeController } from './type/type.controller'
 import { ArticleEntitiesService } from './article/article.service'
 import { ArticleEntitiesController } from './article/article.controller'
+import { ArticleSearchService } from './article/article-search.service'
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ArticleEntitiesController } from './article/article.controller'
     ArticleTagService,
     ArticleTypeService,
     ArticleEntitiesService,
+    ArticleSearchService,
   ],
   exports: [
     ArticleService,

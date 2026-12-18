@@ -2,6 +2,7 @@
 import moment from 'moment'
 import { Like } from 'typeorm'
 import type { IArticle, IArticleTag } from 'types'
+import { useSeo } from '~/composables/useSeo'
 
 const router = useRouter()
 const { scrollEl } = useClientApp()
@@ -21,6 +22,14 @@ const pagination = ref({
 })
 /** 总数 */
 const rowsNumber = ref()
+
+useSeo(() => ({
+  title: tag.value?.name ? `标签：${tag.value.name}` : '标签',
+  description: tag.value?.name
+    ? `浏览标签 #${tag.value.name} 下的全部技术文章。`
+    : '按文章标签分类浏览技术文章列表。',
+  keywords: tag.value?.name ? [tag.value.name, '文章标签'] : ['文章标签', '技术分类'],
+}))
 
 watch(
   () => [tag.value?.id, pagination.value.page],

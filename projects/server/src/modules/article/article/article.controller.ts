@@ -22,6 +22,8 @@ import { ArticleService } from '../article.service'
 import { ArticleEntitiesService } from './article.service'
 import { UpsertArticleBodyDto } from './dto/upsert-body.dto'
 import { CreateAbstractBodyDto } from './dto/create-abstract-body.dto'
+import { SearchArticleBodyDto } from './dto/search-article-body.dto'
+import { ArticleSearchService } from './article-search.service'
 
 @Controller('article/entities')
 @ApiTags('Article | 文章')
@@ -30,6 +32,7 @@ export class ArticleEntitiesController {
     private readonly _linkSrv: LikesService,
     private readonly _articleSrv: ArticleService,
     private readonly _entitiesSrv: ArticleEntitiesService,
+    private readonly _searchSrv: ArticleSearchService,
   ) { }
 
   @ApiOperation({
@@ -53,6 +56,14 @@ export class ArticleEntitiesController {
       this._articleSrv.entitiesRepo(),
       body,
     )
+  }
+
+  @ApiOperation({
+    summary: '全文搜索已发布文章',
+  })
+  @Post('search')
+  public searchArticles(@Body() body: SearchArticleBodyDto) {
+    return this._searchSrv.search(body)
   }
 
   @ApiOperation({
