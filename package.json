@@ -15,7 +15,10 @@
     "build:packages": "pnpm run build:utils && pnpm run build:types",
     "build:admin": "pnpm --filter admin build",
     "build:client": "pnpm --filter client build",
-    "build:server": "pnpm --filter server build"
+    "build:server": "pnpm --filter server build",
+    "deploy:admin": "bash scripts/deploy.sh admin",
+    "deploy:client": "bash scripts/deploy.sh client",
+    "deploy:server": "bash scripts/deploy.sh server"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^0.39.5",
